@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Active Sessions - WiFi Billing System{% endblock %}
+{% block page_title %}Active Sessions{% endblock %}
+{% block page_subtitle %}Currently online users{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <a href="{{ url_for('sessions.sync_sessions') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-repeat"></i> Refresh Sessions
+        </a>
+        <a href="{{ url_for('sessions.list_sessions') }}" class="btn btn-secondary">
+            <i class="bi bi-clock-history"></i> View History
+        </a>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-success small fw-bold mb-1">Online Users</div>
+                        <div class="h2 mb-0 fw-bold">{{ sessions|length }}</div>
+                    </div>
+                    <div class="text-success" style="font-size: 2rem;">
+                        <i class="bi bi-broadcast-pin"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-info small fw-bold mb-1">Total Data</div>
+                        <div class="h2 mb-0 fw-bold">
+                            {% set total_data = sessions|sum(attribute='bytes_in')|int +
+                            sessions|sum(attribute='bytes_out')|int %}
+                            {{ (total_data / 1024 / 1024)|round(2) }} MB
+                        </div>
+                    </div>
+                    <div class="text-info" style="font-size: 2rem;">
+                        <i class="bi bi-arrow-down-up"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-warning small fw-bold mb-1">Avg Session</div>
+                        <div class="h2 mb-0 fw-bold">
+                            {% if sessions %}
+                            {{ sessions|map(attribute='uptime')|list|length // sessions|length }} min
+                            {% else %}
+                            0 min
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-warning" style="font-size: 2rem;">
+                        <i class="bi bi-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Sessions Table -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">
+            <i class="bi bi-broadcast"></i> Active Sessions
+            <span class="badge bg-success ms-2">{{ sessions|length }} online</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>IP Address</th>
+                        <th>MAC Address</th>
+                        <th>Uptime</th>
+                        <th>Data Usage</th>
+                        <th>Package</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in sessions %}
+                    <tr>
+                        <td>
+                            <span class="online-indicator online"></span>
+                            <strong>{{ session.username }}</strong>
+                        </td>
+                        <td>{{ session.user.full_name if session.user else '-' }}</td>
+                        <td>
+                            <code>{{ session.ip_address }}</code>
+                        </td>
+                        <td>
+                            <code>{{ session.mac_address }}</code>
+                        </td>
+                        <td>
+                            <i class="bi bi-clock"></i> {{ session.uptime }}
+                        </td>
+                        <td>
+                            {% set total_bytes = session.bytes_in + session.bytes_out %}
+                            <i class="bi bi-arrow-down-up"></i>
+                            {% if total_bytes < 1024 * 1024 %} {{ (total_bytes / 1024)|round(2) }} KB {% elif
+                                total_bytes < 1024 * 1024 * 1024 %} {{ (total_bytes / 1024 / 1024)|round(2) }} MB {%
+                                else %} {{ (total_bytes / 1024 / 1024 / 1024)|round(2) }} GB {% endif %} </td>
+                        <td>
+                            {% if session.user and session.user.package %}
+                            <span class="badge bg-info">{{ session.user.package.name }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if session.user %}
+                            <a href="{{ url_for('users.view_user', user_id=session.user.id) }}"
+                                class="btn btn-sm btn-info" title="View User">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            {% endif %}
+                            <a href="{{ url_for('sessions.disconnect_session', username=session.username) }}"
+                                class="btn btn-sm btn-danger" title="Disconnect"
+                                onclick="return confirm('Disconnect user {{ session.username }}?');">
+                                <i class="bi bi-x-circle"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-wifi-off" style="font-size: 3rem; color: #ccc;"></i>
+                            <h5 class="mt-3 text-muted">No Active Sessions</h5>
+                            <p class="text-muted">No users are currently online</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Auto-refresh notice -->
+<div class="alert alert-info mt-4">
+    <i class="bi bi-info-circle"></i>
+    <strong>Note:</strong> Sessions are automatically synced every 60 seconds. You can manually refresh using the button
+    above.
+</div>
+{% endblock %}

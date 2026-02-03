@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - WiFi Billing System{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_subtitle %}System analytics and reporting{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Revenue Report Card -->
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Financials</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">Revenue Report</div>
+                        <p class="mt-2 text-muted small">View earnings, payment methods analysis, refunds, and financial
+                            trends.</p>
+                        <a href="{{ url_for('reports.revenue_report') }}" class="btn btn-sm btn-primary mt-2">View
+                            Report <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-cash-stack fa-2x text-gray-300" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Report Card -->
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Growth</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">Users Report</div>
+                        <p class="mt-2 text-muted small">Analyze user growth, active subscriptions, churn rate, and
+                            demographics.</p>
+                        <a href="{{ url_for('reports.users_report') }}" class="btn btn-sm btn-success mt-2">View Report
+                            <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people fa-2x text-gray-300" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sessions Report Card -->
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Usage</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">Sessions Report</div>
+                        <p class="mt-2 text-muted small">Track data usage, session times, peak hours, and connection
+                            history.</p>
+                        <a href="{{ url_for('reports.sessions_report') }}" class="btn btn-sm btn-info mt-2">View Report
+                            <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-laptop fa-2x text-gray-300" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vouchers Report Card -->
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Prepaid</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">Vouchers Report</div>
+                        <p class="mt-2 text-muted small">Monitor voucher generation, usage statistics, and validity.</p>
+                        <a href="{{ url_for('reports.vouchers_report') }}" class="btn btn-sm btn-warning mt-2">View
+                            Report <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-ticket-perforated fa-2x text-gray-300"
+                            style="font-size: 2.5rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

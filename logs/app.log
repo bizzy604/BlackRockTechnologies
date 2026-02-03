@@ -1,0 +1,54 @@
+2026-02-01 15:32:41,897 ERROR: Response: {
+                    "requestId":"5d95-425a-9d14-bd95ac7a3ad7300",
+                    "errorCode": "500.001.1001",
+                    "errorMessage": "Wrong credentials"
+                }
+             [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\mpesa_utils.py:82]
+2026-02-01 15:32:41,904 ERROR: M-Pesa Error: 500 Server Error: Internal Server Error for url: https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\routes\portal.py:117]
+2026-02-01 15:32:48,822 ERROR: M-Pesa STK Push Error: 500 Server Error: Internal Server Error for url: https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\mpesa_utils.py:79]
+2026-02-01 15:32:48,824 ERROR: Response: {
+                    "requestId":"3324-4c93-8afd-03559bef40f614766",
+                    "errorCode": "500.001.1001",
+                    "errorMessage": "Wrong credentials"
+                }
+             [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\mpesa_utils.py:82]
+2026-02-01 15:32:48,827 ERROR: M-Pesa Error: 500 Server Error: Internal Server Error for url: https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\routes\portal.py:117]
+2026-02-01 15:34:20,847 INFO: WiFi Billing System startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-01 15:34:20,953 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]
+2026-02-01 15:34:38,455 ERROR: M-Pesa STK Push Error: 500 Server Error: Internal Server Error for url: https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\mpesa_utils.py:79]
+2026-02-01 15:34:38,456 ERROR: Response: {
+                    "requestId":"3c1e-4819-8ba0-aae442b5ced15042",
+                    "errorCode": "500.001.1001",
+                    "errorMessage": "Wrong credentials"
+                }
+             [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\mpesa_utils.py:82]
+2026-02-01 15:34:38,456 ERROR: M-Pesa Error: 500 Server Error: Internal Server Error for url: https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\routes\portal.py:117]
+2026-02-01 15:37:48,755 INFO: WiFi Billing System startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-01 15:37:48,829 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]
+2026-02-01 15:38:05,059 ERROR: M-Pesa STK Push Error: 500 Server Error: Internal Server Error for url: https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\mpesa_utils.py:79]
+2026-02-01 15:38:05,060 ERROR: Response: {
+                    "requestId":"3324-4c93-8afd-03559bef40f614786",
+                    "errorCode": "500.001.1001",
+                    "errorMessage": "Wrong credentials"
+                }
+             [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\mpesa_utils.py:82]
+2026-02-01 15:38:05,062 ERROR: M-Pesa Error: 500 Server Error: Internal Server Error for url: https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\routes\portal.py:117]
+2026-02-01 15:43:12,037 INFO: WiFi Billing System startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-01 15:43:12,111 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]
+2026-02-01 15:44:32,079 INFO: WiFi Billing System startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-01 15:44:32,221 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]
+2026-02-03 04:00:02,395 INFO: WiFi Billing System startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-03 04:00:03,071 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]
+2026-02-03 04:04:26,891 INFO: WiFi Billing System startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-03 04:04:26,974 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]
+2026-02-03 04:09:47,008 INFO: Disabled expired user: user373731 [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:177]
+2026-02-03 04:10:07,026 INFO: Disabled expired user: amoni [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:177]
+2026-02-03 04:10:07,038 INFO: Disabled 2 expired users [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:183]
+2026-02-03 04:10:45,691 INFO: WiFi Billing System startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-03 04:10:45,776 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]
+2026-02-03 04:16:12,150 INFO: WiFi Billing System startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-03 04:16:12,232 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]
+2026-02-03 04:28:40,941 INFO: WiFi Billing System startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-03 04:28:41,031 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]
+2026-02-03 04:43:34,691 INFO: BLACKROCK TECHNOLOGIES startup [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\__init__.py:44]
+2026-02-03 04:43:34,791 INFO: Monitoring service started [in C:\Users\Admin\Desktop\Wifi_Billing System MikROtik\app\monitoring.py:40]

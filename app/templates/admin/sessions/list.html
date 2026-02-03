@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Session History - WiFi Billing System{% endblock %}
+{% block page_title %}Session History{% endblock %}
+{% block page_subtitle %}View past connection records{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <a href="{{ url_for('sessions.active_sessions') }}" class="btn btn-success">
+            <i class="bi bi-broadcast"></i> View Active Sessions
+        </a>
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Connection Logs</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Duration</th>
+                        <th>Data Usage</th>
+                        <th>IP Address</th>
+                        <th>MAC Address</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in sessions.items %}
+                    <tr>
+                        <td>
+                            {% if session.user %}
+                            <a href="{{ url_for('users.view_user', user_id=session.user.id) }}">
+                                {{ session.user.username }}
+                            </a>
+                            {% else %}
+                            <span class="text-muted">Deleted User ({{ session.user_id }})</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if session.start_time is string %}
+                            {{ session.start_time }}
+                            {% else %}
+                            {{ session.start_time.strftime('%Y-%m-%d %H:%M') }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if session.end_time %}
+                            {% if session.end_time is string %}
+                            {{ session.end_time }}
+                            {% else %}
+                            {{ session.end_time.strftime('%Y-%m-%d %H:%M') }}
+                            {% endif %}
+                            {% else %}
+                            <span class="badge bg-success">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ session.get_duration_display() }}</td>
+                        <td>{{ session.get_data_usage_display() }}</td>
+                        <td>{{ session.ip_address or '-' }}</td>
+                        <td>{{ session.mac_address or '-' }}</td>
+                        <td class="small">{{ session.disconnect_reason or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">No session history found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if sessions.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if sessions.has_prev %}
+                <li class="page-item">
+                    <a class="page-link"
+                        href="{{ url_for('sessions.list_sessions', page=sessions.prev_num) }}">Previous</a>
+                </li>
+                {% endif %}
+
+                {% for page_num in sessions.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                <li class="page-item {{ 'active' if page_num == sessions.page }}">
+                    <a class="page-link" href="{{ url_for('sessions.list_sessions', page=page_num) }}">{{ page_num
+                        }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+                {% endfor %}
+
+                {% if sessions.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('sessions.list_sessions', page=sessions.next_num) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

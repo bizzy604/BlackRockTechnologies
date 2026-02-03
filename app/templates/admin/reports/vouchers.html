@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Vouchers Report - WiFi Billing System{% endblock %}
+{% block page_title %}Voucher Analytics{% endblock %}
+{% block page_subtitle %}Prepaid access code tracking{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-primary small fw-bold mb-1">Total Vouchers</div>
+                        <div class="h2 mb-0 fw-bold">{{ total_vouchers }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-success small fw-bold mb-1">Redeemed</div>
+                        <div class="h2 mb-0 fw-bold">{{ used_vouchers }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-warning small fw-bold mb-1">Unused</div>
+                        <div class="h2 mb-0 fw-bold">{{ unused_vouchers }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-danger small fw-bold mb-1">Expired</div>
+                        <div class="h2 mb-0 fw-bold">{{ expired_vouchers }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Vouchers by Package -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Voucher Stats by Package</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Package</th>
+                                <th>Total Generated</th>
+                                <th>Redeemed</th>
+                                <th>Usage Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pkg_name, total, used in vouchers_by_package %}
+                            <tr>
+                                <td>{{ pkg_name }}</td>
+                                <td>{{ total }}</td>
+                                <td>{{ used }}</td>
+                                <td>
+                                    {% set pct = (used / total * 100)|round(1) %}
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-info" role="progressbar"
+                                            style="{{ 'width: ' ~ pct ~ '%' }}" aria-valuenow="{{ used }}"
+                                            aria-valuemin="0" aria-valuemax="{{ total }}">
+                                            {{ pct|round(0) }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No voucher data available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Usage -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Recently Redeemed Vouchers</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Package</th>
+                                <th>Used By</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for voucher in recent_usage %}
+                            <tr>
+                                <td><code>{{ voucher.code }}</code></td>
+                                <td>{{ voucher.package.name }}</td>
+                                <td>
+                                    {% if voucher.used_by %}
+                                    <a href="{{ url_for('users.view_user', user_id=voucher.used_by) }}">User #{{
+                                        voucher.used_by }}</a>
+                                    {% else %}
+                                    Unknown
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if voucher.used_at is string %}
+                                    {{ voucher.used_at }}
+                                    {% else %}
+                                    {{ voucher.used_at.strftime('%Y-%m-%d %H:%M') }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No recently used vouchers</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

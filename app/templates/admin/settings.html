@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - WiFi Billing System{% endblock %}
+{% block page_title %}System Settings{% endblock %}
+{% block page_subtitle %}Configure global application parameters{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- MikroTik Connection Settings -->
+    <div class="col-xl-6 col-lg-8 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">MikroTik Connection</h6>
+                <span class="badge bg-{{ 'success' if mikrotik_status == 'Connected' else 'danger' }}">
+                    {{ mikrotik_status }}
+                </span>
+            </div>
+            <div class="card-body">
+                {% if mikrotik_name and mikrotik_name != 'N/A' %}
+                <div class="alert alert-info">
+                    <i class="bi bi-router"></i> Connected to: <strong>{{ mikrotik_name }}</strong>
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('admin.settings') }}">
+                    <div class="mb-3">
+                        <label for="mikrotik_host" class="form-label">Router Handler IP / Hostname <span
+                                class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="mikrotik_host" name="mikrotik_host"
+                            value="{{ config['MIKROTIK_HOST'] }}" required placeholder="192.168.88.1">
+                        <div class="form-text">IP address of your MikroTik router.</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="mikrotik_port" class="form-label">API Port <span
+                                    class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="mikrotik_port" name="mikrotik_port"
+                                value="{{ config['MIKROTIK_PORT'] }}" required placeholder="8728">
+                            <div class="form-text">Default API: 8728, API-SSL: 8729</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="use_ssl" class="form-label">Use SSL?</label>
+                            <br>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="use_ssl" name="use_ssl" {{ 'checked'
+                                    if config.get('MIKROTIK_USE_SSL') else '' }}>
+                                <label class="form-check-label" for="use_ssl">Enable SSL/TLS</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="mikrotik_username" class="form-label">API Username <span
+                                class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="mikrotik_username" name="mikrotik_username"
+                            value="{{ config['MIKROTIK_USERNAME'] }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="mikrotik_password" class="form-label">API Password <span
+                                class="text-danger">*</span></label>
+                        <input type="password" class="form-control" id="mikrotik_password" name="mikrotik_password"
+                            value="{{ config['MIKROTIK_PASSWORD'] }}" required>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- General Application Info -->
+    <div class="col-xl-6 col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">About Application</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Version:</strong> 1.0.0</p>
+                <p><strong>Environment:</strong> {{ config['ENV'] }}</p>
+                <p><strong>Database:</strong> SQLite</p>
+
+                <h6 class="mt-4">Backup & Maintenance</h6>
+                <p class="text-muted small">
+                    Regular backups of the database (<code>app.db</code>) are recommended.
+                    Ensure the application service is running correctly.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Package - WiFi Billing System{% endblock %}
+{% block page_title %}Edit Package{% endblock %}
+{% block page_subtitle %}Update package details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-10">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Edit Package: {{ package.name }}</h6>
+                <a href="{{ url_for('packages.list_packages') }}" class="btn btn-sm btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('packages.edit_package', package_id=package.id) }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Package Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ package.name }}"
+                            required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description"
+                            rows="3">{{ package.description or '' }}</textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="duration_hours" class="form-label">Duration (Hours) <span
+                                    class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="duration_hours" name="duration_hours"
+                                value="{{ package.duration_hours }}" min="1" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">Price (KSh) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="price" name="price"
+                                value="{{ package.price }}" step="0.01" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="bandwidth_limit" class="form-label">Bandwidth Limit (Upload/Download)</label>
+                        <input type="text" class="form-control" id="bandwidth_limit" name="bandwidth_limit"
+                            value="{{ package.bandwidth_limit or '' }}" placeholder="e.g. 2M/5M">
+                        <div class="form-text">Leave blank for unlimited. Format: Upload/Download (e.g. 1M/5M).</div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            {% if package.users.count() == 0 %}
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                                data-bs-target="#deleteModal">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn btn-secondary" disabled
+                                title="Cannot delete package with active users">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <a href="{{ url_for('packages.list_packages') }}" class="btn btn-secondary me-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Package?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete the package <strong>{{ package.name }}</strong>? This action cannot be
+                undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{{ url_for('packages.delete_package', package_id=package.id) }}" method="POST">
+                    <button type="submit" class="btn btn-danger">Delete Locally</button>
+                    <!-- Note: Controller also handles MikroTik profile deletion where possible -->
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

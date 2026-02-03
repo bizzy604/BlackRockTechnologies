@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Add Package - WiFi Billing System{% endblock %}
+{% block page_title %}Add New Package{% endblock %}
+{% block page_subtitle %}Create a new internet package{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-10">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Package Details</h6>
+                <a href="{{ url_for('packages.list_packages') }}" class="btn btn-sm btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('packages.add_package') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Package Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" required
+                            placeholder="e.g. 1 Hour Unlimited">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                            placeholder="Package description displayed to users"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="duration_hours" class="form-label">Duration (Hours) <span
+                                    class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="duration_hours" name="duration_hours" min="1"
+                                required>
+                            <div class="form-text">How long the internet access lasts.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">Price (KSh) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="price" name="price" step="0.01" min="0"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="bandwidth_limit" class="form-label">Bandwidth Limit (Upload/Download)</label>
+                        <input type="text" class="form-control" id="bandwidth_limit" name="bandwidth_limit"
+                            placeholder="e.g. 2M/5M">
+                        <div class="form-text">Leave blank for unlimited. Format: Upload/Download (e.g. 1M/5M).</div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('packages.list_packages') }}" class="btn btn-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Create Package
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}System Logs - WiFi Billing System{% endblock %}
+{% block page_title %}System Logs{% endblock %}
+{% block page_subtitle %}Audit trail of system activities{% endblock %}
+
+{% block content %}
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Activity Log</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th style="width: 15%">Timestamp</th>
+                        <th style="width: 15%">Admin</th>
+                        <th style="width: 15%">Action</th>
+                        <th style="width: 15%">Target</th>
+                        <th>Details</th>
+                        <th style="width: 10%">IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs.items %}
+                    <tr>
+                        <td class="small">
+                            {% if log.created_at is string %}
+                            {{ log.created_at }}
+                            {% else %}
+                            {{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {# Admin relation handling if exists #}
+                            {# Assuming SystemLog model has admin_id but maybe not relationship loaded in query or
+                            template usage pattern #}
+                            {# Checking model: created_by/admin_id fk to Admins. #}
+                            {{ log.admin_id }}
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ log.action }}</span>
+                        </td>
+                        <td>
+                            {{ log.target_type|title }}
+                            {% if log.target_id %}
+                            <small class="text-muted">#{{ log.target_id }}</small>
+                            {% endif %}
+                        </td>
+                        <td class="text-break">{{ log.details }}</td>
+                        <td class="small text-muted">{{ log.ip_address or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No logs found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if logs.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if logs.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin.logs', page=logs.prev_num) }}">Previous</a>
+                </li>
+                {% endif %}
+
+                {% for page_num in logs.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                <li class="page-item {{ 'active' if page_num == logs.page }}">
+                    <a class="page-link" href="{{ url_for('admin.logs', page=page_num) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+                {% endfor %}
+
+                {% if logs.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin.logs', page=logs.next_num) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

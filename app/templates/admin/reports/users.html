@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}User Statistics - WiFi Billing System{% endblock %}
+{% block page_title %}User Statistics{% endblock %}
+{% block page_subtitle %}Growth and demographics analysis{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-primary small fw-bold mb-1">Total Users</div>
+                        <div class="h2 mb-0 fw-bold">{{ total_users }}</div>
+                    </div>
+                    <div class="text-primary" style="font-size: 2rem;">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-success small fw-bold mb-1">Active Users</div>
+                        <div class="h2 mb-0 fw-bold">{{ active_users }}</div>
+                    </div>
+                    <div class="text-success" style="font-size: 2rem;">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-info small fw-bold mb-1">Online Now</div>
+                        <div class="h2 mb-0 fw-bold">{{ online_users }}</div>
+                    </div>
+                    <div class="text-info" style="font-size: 2rem;">
+                        <i class="bi bi-broadcast"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-danger small fw-bold mb-1">Expired Accounts</div>
+                        <div class="h2 mb-0 fw-bold">{{ expired_users }}</div>
+                    </div>
+                    <div class="text-danger" style="font-size: 2rem;">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Growth Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">New User Registrations (Last 30 Days)</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-area">
+                    <canvas id="growthChart" style="height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- By Package -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Users by Package Distribution</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Package</th>
+                                <th>User Count</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pkg in users_by_package %}
+                            <tr>
+                                <td>{{ pkg.name }}</td>
+                                <td>{{ pkg.count }}</td>
+                                <td>
+                                    {% if total_users > 0 %}
+                                    {{ (pkg.count / total_users * 100)|round(1) }}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No data available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Users -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Top Users by Usage</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Sessions</th>
+                                <th>Total Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user, session_count, total_minutes in top_users %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('users.view_user', user_id=user.id) }}">{{ user.username }}</a>
+                                </td>
+                                <td>{{ session_count }}</td>
+                                <td>
+                                    {% if total_minutes < 60 %} {{ total_minutes }} min {% else %} {{ (total_minutes /
+                                        60)|round(1) }} hours {% endif %} </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No data available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const chartData = JSON.parse('{{ chart_data | safe }}');
+    const ctx = document.getElementById('growthChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartData.dates,
+            datasets: [{
+                label: 'New Users',
+                data: chartData.users,
+                backgroundColor: 'rgba(28, 200, 138, 0.5)',
+                borderColor: 'rgb(28, 200, 138)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            layout: {
+                padding: {
+                    left: 10,
+                    right: 25,
+                    top: 25,
+                    bottom: 0
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false,
+                        drawBorder: false
+                    },
+                    ticks: {
+                        maxTicksLimit: 7
+                    }
+                },
+                y: {
+                    ticks: {
+                        maxTicksLimit: 5,
+                        padding: 10,
+                        beginAtZero: true
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

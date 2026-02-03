@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - WiFi Billing System{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}System Overview{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-primary small fw-bold mb-1">Total Users</div>
+                        <div class="h2 mb-0 fw-bold">{{ total_users }}</div>
+                    </div>
+                    <div class="text-primary" style="font-size: 2rem;">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-success small fw-bold mb-1">Online Users</div>
+                        <div class="h2 mb-0 fw-bold">{{ active_users }}</div>
+                    </div>
+                    <div class="text-success" style="font-size: 2rem;">
+                        <i class="bi bi-broadcast"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-info small fw-bold mb-1">Today's Revenue</div>
+                        <div class="h2 mb-0 fw-bold">KSh {{ "%.2f"|format(today_revenue) }}</div>
+                    </div>
+                    <div class="text-info" style="font-size: 2rem;">
+                        <i class="bi bi-cash"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase text-warning small fw-bold mb-1">Monthly Revenue</div>
+                        <div class="h2 mb-0 fw-bold">KSh {{ "%.2f"|format(month_revenue) }}</div>
+                    </div>
+                    <div class="text-warning" style="font-size: 2rem;">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-xl-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-bar-chart"></i> Revenue Trend (Last 7 Days)
+            </div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-person-plus"></i> New Users (Last 7 Days)
+            </div>
+            <div class="card-body">
+                <canvas id="usersChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MikroTik Connection Status -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card {% if mikrotik_connected %}border-success{% else %}border-danger{% endif %}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">
+                            <i class="bi bi-router"></i> MikroTik Status
+                        </h5>
+                        <p class="mb-0">
+                            {% if mikrotik_connected %}
+                            <span class="badge bg-success">Connected</span>
+                            <span class="ms-2">{{ online_sessions|length }} active sessions</span>
+                            {% else %}
+                            <span class="badge bg-danger">Disconnected</span>
+                            <span class="ms-2">Unable to connect to router</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <a href="{{ url_for('admin.settings') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-gear"></i> Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activities -->
+<div class="row">
+    <!-- Recent Users -->
+    <div class="col-xl-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> Recent Users</h5>
+                    <a href="{{ url_for('users.list_users') }}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Package</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in recent_users %}
+                            <tr>
+                                <td>
+                                    <span
+                                        class="online-indicator {{ 'online' if user.is_online else 'offline' }}"></span>
+                                    {{ user.username }}
+                                </td>
+                                <td>{{ user.package.name if user.package else 'N/A' }}</td>
+                                <td>
+                                    {% if user.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.created_at is string %}
+                                    {{ user.created_at }}
+                                    {% else %}
+                                    {{ user.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No users yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="col-xl-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-cash-stack"></i> Recent Transactions</h5>
+                    <a href="{{ url_for('reports.revenue_report') }}" class="btn btn-sm btn-success">View All</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in recent_transactions %}
+                            <tr>
+                                <td>{{ transaction.user.username if transaction.user else 'N/A' }}</td>
+                                <td class="fw-bold text-success">KSh {{ "%.2f"|format(transaction.amount) }}</td>
+                                <td>{{ transaction.payment_method|title }}</td>
+                                <td>
+                                    {% if transaction.created_at is string %}
+                                    {{ transaction.created_at }}
+                                    {% else %}
+                                    {{ transaction.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No transactions yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Sessions -->
+{% if online_sessions %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-broadcast-pin"></i> Currently Online</h5>
+                    <a href="{{ url_for('sessions.active_sessions') }}" class="btn btn-sm btn-info">View All</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>IP Address</th>
+                                <th>MAC Address</th>
+                                <th>Uptime</th>
+                                <th>Data Usage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for session in online_sessions[:10] %}
+                            <tr>
+                                <td>{{ session.get('user', 'Unknown') }}</td>
+                                <td>{{ session.get('address', 'N/A') }}</td>
+                                <td>{{ session.get('mac-address', 'N/A') }}</td>
+                                <td>{{ session.get('uptime', '0m') }}</td>
+                                <td>
+                                    {% set total_bytes = session.get('bytes-in', 0)|int + session.get('bytes-out',
+                                    0)|int %}
+                                    {{ (total_bytes / 1024 / 1024)|round(2) }} MB
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    const revenueData = {{ revenue_data | tojson }};
+
+    new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: revenueData.map(d => d.date),
+            datasets: [{
+                label: 'Revenue (KSh)',
+                data: revenueData.map(d => d.revenue),
+                borderColor: 'rgb(78, 115, 223)',
+                backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Users Chart
+    const usersCtx = document.getElementById('usersChart').getContext('2d');
+    const registrationData = {{ registration_data | tojson }};
+
+    new Chart(usersCtx, {
+        type: 'bar',
+        data: {
+            labels: registrationData.map(d => d.date),
+            datasets: [{
+                label: 'New Users',
+                data: registrationData.map(d => d.count),
+                backgroundColor: 'rgb(28, 200, 138)',
+                borderColor: 'rgb(28, 200, 138)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
